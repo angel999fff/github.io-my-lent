@@ -1,280 +1,251 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
-    // ==========================================
-    // 1. КАНВАС: СНЕЖИНКИ И СТИЛИЗОВАННАЯ ЁЛОЧКА
-    // ==========================================
-    const canvas = document.getElementById('bgCanvas');
-    const ctx = canvas.getContext('2d');
-    let width, height;
+// === 1. ЛОГИКА БЕГУЩЕЙ ЛЕНТЫ (ОЧЕРЕДЬ ПО 3 ПРОКРУТКИ НА КАЖДОЕ ОБЪЯВЛЕНИЕ) ===
+const STORAGE_KEY_POSTS = 'sms_dating_posts_2005';
+const STORAGE_KEY_MY_ID = 'sms_dating_my_post_id';
 
-    function resizeCanvas() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+// Начальные демо-объявления
+const defaultPosts = [
+    { id: 1, phone: '+7 (916) 555-20-05', text: 'Ищу симпатичную снегурочку для встречи Нового года! Пиши SMS!' },
+    { id: 2, phone: '+7 (903) 777-88-99', text: 'Скучно... Поболтаем по душам? Люблю музыку и ночные прогулки ✨' },
+    { id: 3, phone: '+7 (926) 123-45-67', text: 'Девчонки, кто пойдет кататься на коньках в субботу? Жду звонка!' }
+];
+
+let posts = JSON.parse(localStorage.getItem(STORAGE_KEY_POSTS)) || defaultPosts;
+let currentIndex = 0;      // Индекс текущего объявления в очереди
+let currentPassCount = 0;  // Сколько раз текущее объявление уже проплыло (0, 1, 2 -> всего 3)
+
+const tickerContent = document.getElementById('tickerContent');
+const tickerViewport = document.querySelector('.ticker-viewport');
+
+function playNextTickerPass() {
+    if (posts.length === 0) {
+        tickerContent.textContent = 'Эфир пуст! Оставь свой номер первым 🎄';
+        return;
     }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
 
-    // Генерация снежинок
-    const snowflakes = Array.from({ length: 90 }, () => ({
+    // Если индекс вышел за пределы массива — начинаем круг заново
+    if (currentIndex >= posts.length) {
+        currentIndex = 0;
+    }
+
+    const item = posts[currentIndex];
+    tickerContent.textContent = `📱 ${item.phone} — ${item.text}   ★   `;
+
+    // Сбрасываем анимацию перед новым запуском
+    tickerContent.classList.remove('ticker-animate');
+    void tickerContent.offsetWidth; // Принудительный reflow браузера для перезапуска keyframes
+
+    // Рассчитываем длительность пропорционально длине текста, чтобы скорость была комфортной
+    const viewportWidth = tickerViewport.offsetWidth || 600;
+    const textWidth = tickerContent.offsetWidth || 400;
+    const totalDistance = viewportWidth + textWidth;
+    const speedPxPerSec = 130; // Скорость движения строки
+    const duration = Math.max(5, totalDistance / speedPxPerSec);
+
+    // Задаем начальный сдвиг точно за правый край контейнера и запускаем CSS-анимацию
+    tickerContent.style.setProperty('--start-x', `${viewportWidth}px`);
+    tickerContent.style.animationDuration = `${duration}s`;
+    tickerContent.classList.add('ticker-animate');
+}
+
+// Событие окончания одного прохода строки
+tickerContent.addEventListener('animationend', () => {
+    currentPassCount++;
+
+    // Крутим текущее объявление 3 раза, затем переключаем на следующее из очереди
+    if (currentPassCount >= 3) {
+        currentPassCount = 0;
+        currentIndex = (currentIndex + 1) % posts.length;
+    }
+
+    playNextTickerPass();
+});
+
+// === 2. ДОБАВЛЕНИЕ И УДАЛЕНИЕ НОМЕРА В 1 КЛИК ===
+const datingForm = document.getElementById('datingForm');
+const myPostControl = document.getElementById('myPostControl');
+const myPostPreview = document.getElementById('myPostPreview');
+const deleteMyPostBtn = document.getElementById('deleteMyPostBtn');
+
+function updateMyPostUI() {
+    const myId = Number(localStorage.getItem(STORAGE_KEY_MY_ID));
+    const myPost = posts.find(p => p.id === myId);
+
+    if (myPost) {
+        myPostControl.classList.remove('hidden');
+        myPostPreview.textContent = `${myPost.phone}: ${myPost.text}`;
+    } else {
+        myPostControl.classList.add('hidden');
+        localStorage.removeItem(STORAGE_KEY_MY_ID);
+    }
+}
+
+datingForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const phone = document.getElementById('userPhone').value.trim();
+    const text = document.getElementById('userText').value.trim();
+
+    if (!phone || !text) return;
+
+    // Если пользователь уже размещал номер, заменяем его старый пост
+    const oldMyId = Number(localStorage.getItem(STORAGE_KEY_MY_ID));
+    if (oldMyId) {
+        posts = posts.filter(p => p.id !== oldMyId);
+    }
+
+    const newPost = {
+        id: Date.now(),
+        phone: phone,
+        text: text
+    };
+
+    posts.push(newPost);
+    localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
+    localStorage.setItem(STORAGE_KEY_MY_ID, newPost.id);
+
+    // Ставим новое объявление следующим в показ, чтобы пользователь сразу его увидел
+    currentIndex = posts.length - 1;
+    currentPassCount = 0;
+    playNextTickerPass();
+
+    datingForm.reset();
+    updateMyPostUI();
+});
+
+// Удаление в 1 клик
+deleteMyPostBtn.addEventListener('click', () => {
+    const myId = Number(localStorage.getItem(STORAGE_KEY_MY_ID));
+    if (!myId) return;
+
+    posts = posts.filter(p => p.id !== myId);
+    localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
+    localStorage.removeItem(STORAGE_KEY_MY_ID);
+
+    currentIndex = 0;
+    currentPassCount = 0;
+    playNextTickerPass();
+    updateMyPostUI();
+});
+
+// Модальные окна
+function openModal(id) {
+    document.getElementById(id).classList.remove('hidden');
+}
+function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+}
+
+// === 3. CANVAS: СНЕЖИНКИ И НОВОГОДНЯЯ ЁЛКА ===
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+let snowflakes = [];
+
+function resizeCanvas() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// Создаем снежинки
+for (let i = 0; i < 90; i++) {
+    snowflakes.push({
         x: Math.random() * width,
         y: Math.random() * height,
         r: Math.random() * 3.5 + 1.5,
         speedY: Math.random() * 1.5 + 0.6,
-        speedX: (Math.random() - 0.5) * 0.8
-    }));
+        speedX: Math.random() * 0.8 - 0.4
+    });
+}
 
-    let garlandPhase = 0;
+// Рисуем стилизованную новогоднюю ёлку в правом нижнем углу
+function drawTree() {
+    const baseX = width - 140;
+    const baseY = height - 20;
 
-    function drawStylizedTree() {
-        const treeX = width - 130;
-        const treeY = height - 30;
-        if (width < 500) return; // На узких экранах делаем компактнее или скрываем край
+    ctx.save();
+    // Ствол
+    ctx.fillStyle = '#5c3a21';
+    ctx.fillRect(baseX - 15, baseY - 35, 30, 35);
 
-        ctx.save();
-        // Ствол
-        ctx.fillStyle = '#5c3317';
-        ctx.fillRect(treeX - 12, treeY - 30, 24, 30);
-
-        // Ярусы ёлки с неоновой обводкой
-        const tiers = [
-            { yOffset: 30, w: 130, h: 80 },
-            { yOffset: 85, w: 105, h: 75 },
-            { yOffset: 135, w: 80, h: 65 },
-            { yOffset: 180, w: 50, h: 55 }
-        ];
-
-        tiers.forEach(tier => {
-            ctx.beginPath();
-            ctx.moveTo(treeX, treeY - tier.yOffset - tier.h);
-            ctx.lineTo(treeX - tier.w / 2, treeY - tier.yOffset);
-            ctx.lineTo(treeX + tier.w / 2, treeY - tier.yOffset);
-            ctx.closePath();
-
-            const grad = ctx.createLinearGradient(treeX - tier.w / 2, treeY - tier.yOffset, treeX + tier.w / 2, treeY - tier.yOffset - tier.h);
-            grad.addColorStop(0, 'rgba(0, 255, 135, 0.55)');
-            grad.addColorStop(1, 'rgba(0, 195, 255, 0.55)');
-            ctx.fillStyle = grad;
-            ctx.fill();
-
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#00ff87';
-            ctx.stroke();
-        });
-
-        // Звезда на макушке
-        const starY = treeY - 242;
-        ctx.beginPath();
-        ctx.arc(treeX, starY, 10, 0, Math.PI * 2);
-        ctx.fillStyle = '#ff007f';
-        ctx.shadowColor = '#ff007f';
-        ctx.shadowBlur = 15;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        // Мигающие шарики-гирлянды
-        const colors = ['#ff007f', '#ff7b00', '#00c3ff', '#ffff00'];
-        const ornaments = [
-            { dx: -25, dy: -50 }, { dx: 25, dy: -55 }, { dx: 0, dy: -70 },
-            { dx: -20, dy: -105 }, { dx: 22, dy: -110 }, { dx: -12, dy: -155 },
-            { dx: 14, dy: -160 }, { dx: 0, dy: -200 }
-        ];
-
-        ornaments.forEach((o, idx) => {
-            ctx.beginPath();
-            ctx.arc(treeX + o.dx, treeY + o.dy, 5, 0, Math.PI * 2);
-            const colorIdx = (idx + Math.floor(garlandPhase)) % colors.length;
-            ctx.fillStyle = colors[colorIdx];
-            ctx.fill();
-        });
-
-        ctx.restore();
-    }
-
-    function animateCanvas() {
-        ctx.clearRect(0, 0, width, height);
-        garlandPhase += 0.04;
-
-        drawStylizedTree();
-
-        // Снежинки
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        snowflakes.forEach(flake => {
-            ctx.beginPath();
-            ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-            ctx.fill();
-
-            flake.y += flake.speedY;
-            flake.x += flake.speedX;
-
-            if (flake.y > height) {
-                flake.y = -5;
-                flake.x = Math.random() * width;
-            }
-            if (flake.x > width) flake.x = 0;
-            if (flake.x < 0) flake.x = width;
-        });
-
-        requestAnimationFrame(animateCanvas);
-    }
-    animateCanvas();
-
-    // ==========================================
-    // 2. ОЧЕРЕДЬ ОБЪЯВЛЕНИЙ И ЛЕНТА (ПО 3 ПРОКРУТКИ НА КАЖДЫЙ)
-    // ==========================================
-    const STORAGE_KEY = 'sms_dating_queue_2000';
-    const MY_IDS_KEY = 'sms_dating_my_ids';
-
-    // Стартовые объявления, чтобы лента бежала сразу
-    const defaultQueue = [
-        { id: 1, name: 'Ангел_2005', phone: '+7 (999) 123-45-67', text: 'Ищу парня для прогулок под снегом и походов в кино!' },
-        { id: 2, name: 'DJ_Night', phone: '+7 (903) 777-00-22', text: 'Познакомлюсь с весёлой девушкой, пиши SMS или звони!' },
-        { id: 3, name: 'Снегурочка', phone: '+7 (916) 555-88-99', text: 'С наступающим! Кто хочет поболтать перед Новым годом?' }
+    // Ярусы ёлки
+    const tiers = [
+        { y: baseY - 35, w: 130, h: 85, color: '#0b6e4f' },
+        { y: baseY - 95, w: 100, h: 75, color: '#08a045' },
+        { y: baseY - 150, w: 70, h: 65, color: '#21d375' }
     ];
 
-    let queue = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultQueue;
-    let myIds = JSON.parse(localStorage.getItem(MY_IDS_KEY)) || [];
-
-    function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(queue));
-        localStorage.setItem(MY_IDS_KEY, JSON.stringify(myIds));
-    }
-
-    const tickerTrack = document.getElementById('tickerTrack');
-    const tickerViewport = document.querySelector('.ticker-viewport');
-
-    let currentIndex = 0;      // Индекс текущего элемента из очереди
-    let currentPass = 1;       // Текущий проход (1, 2 или 3)
-    let posX = tickerViewport.offsetWidth;
-    const speed = 2.4;         // Скорость движения ленты (px за кадр)
-
-    function loadCurrentTickerItem() {
-        if (queue.length === 0) {
-            tickerTrack.innerHTML = `<span class="ticker-msg">✨ Эфир свободен! Оставь свой номер первым! ✨</span>`;
-            posX = tickerViewport.offsetWidth;
-            return;
-        }
-
-        if (currentIndex >= queue.length) {
-            currentIndex = 0;
-        }
-
-        const item = queue[currentIndex];
-        tickerTrack.innerHTML = `
-            <span class="ticker-phone">📞 ${escapeHTML(item.phone)}</span>
-            <span class="ticker-name">[${escapeHTML(item.name)}]:</span>
-            <span class="ticker-msg">${escapeHTML(item.text)}</span>
-            <span class="ticker-pass-badge">(повтор ${currentPass} из 3)</span>
-        `;
-        posX = tickerViewport.offsetWidth;
-    }
-
-    function runTickerLoop() {
-        posX -= speed;
-        tickerTrack.style.transform = `translateX(${posX}px)`;
-
-        const textWidth = tickerTrack.offsetWidth;
-
-        // Когда строка полностью ушла за левый край экрана
-        if (posX < -textWidth) {
-            if (queue.length > 0) {
-                if (currentPass < 3) {
-                    // Крутим этот же номер ещё раз (до 3 раз)
-                    currentPass++;
-                } else {
-                    // Открутили 3 раза -> берём следующий из очереди по кругу
-                    currentPass = 1;
-                    currentIndex = (currentIndex + 1) % queue.length;
-                }
-            }
-            loadCurrentTickerItem();
-        }
-
-        requestAnimationFrame(runTickerLoop);
-    }
-
-    // Запуск бесконечной ленты
-    loadCurrentTickerItem();
-    runTickerLoop();
-
-    // ==========================================
-    // 3. ДОБАВЛЕНИЕ И УДАЛЕНИЕ В 1 КЛИК
-    // ==========================================
-    const form = document.getElementById('datingForm');
-    const myPostsList = document.getElementById('myPostsList');
-
-    function renderMyPosts() {
-        const myPosts = queue.filter(item => myIds.includes(item.id));
-        if (myPosts.length === 0) {
-            myPostsList.innerHTML = `<p class="empty-msg">Ты пока ничего не отправил(а) или уже удалил(а).</p>`;
-            return;
-        }
-
-        myPostsList.innerHTML = myPosts.map(post => `
-            <div class="post-card">
-                <div class="post-info">
-                    <strong>${escapeHTML(post.phone)} — ${escapeHTML(post.name)}</strong>
-                    <span>${escapeHTML(post.text)}</span>
-                </div>
-                <button class="btn-delete-one-click" data-id="${post.id}">🗑 Убрать в 1 клик</button>
-            </div>
-        `).join('');
-    }
-
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('userName').value.trim();
-        const phone = document.getElementById('userPhone').value.trim();
-        const text = document.getElementById('userText').value.trim();
-
-        const newItem = {
-            id: Date.now(),
-            name,
-            phone,
-            text
-        };
-
-        queue.push(newItem);
-        myIds.push(newItem.id);
-        saveState();
-
-        // Если очередь была пустой, сразу запускаем новый элемент
-        if (queue.length === 1) {
-            currentIndex = 0;
-            currentPass = 1;
-            loadCurrentTickerItem();
-        }
-
-        renderMyPosts();
-        form.reset();
+    tiers.forEach(t => {
+        ctx.beginPath();
+        ctx.moveTo(baseX - t.w / 2, t.y);
+        ctx.lineTo(baseX + t.w / 2, t.y);
+        ctx.lineTo(baseX, t.y - t.h);
+        ctx.closePath();
+        ctx.fillStyle = t.color;
+        ctx.shadowColor = '#00ff87';
+        ctx.shadowBlur = 12;
+        ctx.fill();
     });
 
-    // Удаление в один клик (делегирование)
-    myPostsList.addEventListener('click', (e) => {
-        if (e.target.classList.contains('btn-delete-one-click')) {
-            const idToRemove = Number(e.target.dataset.id);
-            const removedIdx = queue.findIndex(item => item.id === idToRemove);
+    // Звезда на макушке
+    ctx.fillStyle = '#ffd166';
+    ctx.shadowColor = '#ff7b00';
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    ctx.arc(baseX, baseY - 220, 10, 0, Math.PI * 2);
+    ctx.fill();
 
-            queue = queue.filter(item => item.id !== idToRemove);
-            myIds = myIds.filter(id => id !== idToRemove);
-            saveState();
+    // Мигающие гирлянды
+    const colors = ['#ff007f', '#00ffff', '#ffbe0b', '#ff5400'];
+    const time = Math.floor(Date.now() / 400);
+    const ornaments = [
+        { x: baseX - 25, y: baseY - 55 },
+        { x: baseX + 30, y: baseY - 50 },
+        { x: baseX, y: baseY - 80 },
+        { x: baseX - 20, y: baseY - 115 },
+        { x: baseX + 18, y: baseY - 110 },
+        { x: baseX, y: baseY - 165 }
+    ];
 
-            // Если удалили тот элемент, который прямо сейчас бежит по экрану
-            if (removedIdx === currentIndex) {
-                currentPass = 1;
-                if (currentIndex >= queue.length) currentIndex = 0;
-                loadCurrentTickerItem();
-            } else if (removedIdx < currentIndex) {
-                currentIndex = Math.max(0, currentIndex - 1);
-            }
-
-            renderMyPosts();
-        }
+    ornaments.forEach((o, idx) => {
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = colors[(idx + time) % colors.length];
+        ctx.fill();
     });
 
-    renderMyPosts();
+    ctx.restore();
+}
 
-    // ==========================================
-    // 4. МОДАЛЬНЫЕ ОКНА (ОФЕРТА И 152-ФЗ)
-    // ==========================================
-    document.querySelectorAll('.modal-link').forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
+function animateCanvas() {
+    ctx.clearRect(0, 0, width, height);
+
+    drawTree();
+
+    // Отрисовка снега
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    snowflakes.forEach(s => {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        s.y += s.speedY;
+        s.x += s.speedX;
+
+        if (s.y > height) {
+            s.y = -5;
+            s.x = Math.random() * width;
+        }
+        if (s.x > width) s.x = 0;
+        if (s.x < 0) s.x = width;
+    });
+
+    requestAnimationFrame(animateCanvas);
+}
+
+// Инициализация при загрузке
+updateMyPostUI();
+playNextTickerPass();
+animateCanvas();
