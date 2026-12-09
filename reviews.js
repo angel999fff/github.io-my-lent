@@ -1,151 +1,114 @@
-﻿(function initReviewsModule() {
-    const reviewsContainer = document.getElementById('reviews-slot-container');
-    if (!reviewsContainer) return;
+// reviews.js — Независимый модуль отзывов с переходом в ВК или Telegram
+(function initReviewsModule() {
+    const container = document.getElementById('reviews-container');
+    if (!container) return;
 
-    const REVIEWS_KEY = 'sms_dating_reviews_2000';
+    const STORAGE_REVIEWS = 'sms_dating_reviews_v1';
 
-    // Стили блока отзывов
-    const style = document.createElement('style');
-    style.textContent = `
-        .reviews-section {
-            margin-top: 10px;
-        }
-        .review-form-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .review-form-row input,
-        .review-form-row select {
-            flex: 1;
-            min-width: 180px;
-            padding: 10px;
-            border-radius: 10px;
-            border: 2px solid #00ff87;
-            background: rgba(20, 15, 45, 0.9);
-            color: #fff;
-            font-size: 0.95rem;
-        }
-        .reviews-feed {
-            margin-top: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-height: 320px;
-            overflow-y: auto;
-        }
-        .review-item {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 12px;
-            border-radius: 10px;
-            border-left: 4px solid #ff007f;
-        }
-        .review-author-link {
-            color: #00c3ff;
-            font-weight: bold;
-            text-decoration: none;
-            font-size: 1rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .review-author-link:hover {
-            text-decoration: underline;
-            color: #00ff87;
-        }
-        .social-tag {
-            font-size: 0.72rem;
-            padding: 2px 6px;
-            border-radius: 5px;
-            background: rgba(0, 195, 255, 0.25);
-            color: #fff;
-        }
-        .review-text {
-            margin-top: 6px;
-            font-size: 0.92rem;
-            color: #f0f0f0;
-        }
-    `;
-    document.head.appendChild(style);
-
+    // Стартовые отзывы для примера
     const defaultReviews = [
         {
-            name: 'Алина_Мск',
+            name: 'Алина_2005',
             social: 'tg',
-            username: 'durov',
-            text: 'Прям ностальгия по 2006 году! Познакомилась тут с классным парнем за 10 минут!'
+            username: 'telegram',
+            text: 'Офигенный вайб 2000-х! Нашла тут классного парня за 10 минут 🔥'
         },
         {
-            name: 'Максим_99',
+            name: 'Макс Неон',
             social: 'vk',
             username: 'durov',
-            text: 'Очень крутой дизайн, снежинки и бегущая строка — топ!'
+            text: 'Снежинки и бегущая строка прямо ностальгию пробили! Спасибо автору!'
         }
     ];
 
-    let reviews = JSON.parse(localStorage.getItem(REVIEWS_KEY)) || defaultReviews;
+    let reviews = JSON.parse(localStorage.getItem(STORAGE_REVIEWS)) || defaultReviews;
 
-    reviewsContainer.innerHTML = `
-        <section class="reviews-section neon-box">
-            <h3>💬 Отзывы участников (жми на имя, чтобы написать в ВК или TG)</h3>
-            <form id="reviewForm">
-                <div class="review-form-row">
-                    <input type="text" id="revName" placeholder="Твоё имя" required maxlength="25">
-                    <select id="revSocial">
-                        <option value="tg">Telegram</option>
-                        <option value="vk">ВКонтакте</option>
-                    </select>
-                    <input type="text" id="revUsername" placeholder="Ник без @ (например: ivan_2000)" required maxlength="35">
-                </div>
-                <textarea id="revText" placeholder="Напиши отзыв о чате..." required maxlength="200"></textarea>
-                <button type="submit" class="btn-glow">⭐ ОСТАВИТЬ ОТЗЫВ</button>
-            </form>
-            <div id="reviewsFeed" class="reviews-feed"></div>
-        </section>
+    // Разметка модуля
+    container.innerHTML = `
+        <h2 style="margin-bottom: 12px; color: #00ff87;">💬 Отзывы участников эфира</h2>
+        <p style="font-size: 0.85rem; color: #ccc; margin-bottom: 15px;">
+            Нажмите на имя автора отзыва, чтобы написать ему в <strong>ВК</strong> или <strong>Telegram</strong>!
+        </p>
+
+        <form id="reviewForm" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+            <input type="text" id="revName" placeholder="Ваше имя" required>
+            <select id="revSocial">
+                <option value="tg">Telegram (@username)</option>
+                <option value="vk">ВКонтакте (id или ник)</option>
+            </select>
+            <input type="text" id="revUsername" placeholder="Ник без @ (например: ivan_99)" required>
+            <textarea id="revText" placeholder="Напишите ваш отзыв..." style="grid-column: 1 / -1; height: 65px;" required></textarea>
+            <button type="submit" class="btn-glow" style="grid-column: 1 / -1;">⭐ ОСТАВИТЬ ОТЗЫВ</button>
+        </form>
+
+        <div id="reviewsList" style="display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto;"></div>
     `;
 
-    const reviewsFeed = document.getElementById('reviewsFeed');
+    const reviewsList = document.getElementById('reviewsList');
     const reviewForm = document.getElementById('reviewForm');
 
-    function buildSocialUrl(social, rawUsername) {
-        const clean = rawUsername.replace(/^@/, '').replace(/^https?:\/\/(t\.me|vk\.com)\//i, '').trim();
-        return social === 'vk'
-            ? `https://vk.com{encodeURIComponent(clean)}`
-            : `https://t.me{encodeURIComponent(clean)}`;
-    }
-
-    function escapeText(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
-    }
-
     function renderReviews() {
-        reviewsFeed.innerHTML = reviews.map(r => {
-            const url = buildSocialUrl(r.social, r.username);
-            const badge = r.social === 'vk' ? 'VK' : 'TG';
-            return `
-                <div class="review-item">
-                    <a href="${url}" target="_blank" rel="noopener noreferrer" class="review-author-link" title="Перейти в профиль">
-                        👤 ${escapeText(r.name)} <span class="social-tag">${badge} ↗</span>
-                    </a>
-                    <p class="review-text">${escapeText(r.text)}</p>
-                </div>
+        reviewsList.innerHTML = '';
+
+        reviews.slice().reverse().forEach(rev => {
+            // Формируем прямую ссылку на ВК или Telegram
+            const cleanUser = rev.username.replace(/^@/, '').replace(/^https?:\/\/(t\.me|vk\.com)\//, '');
+            const profileUrl = rev.social === 'vk'
+                ? `https://vk.com{encodeURIComponent(cleanUser)}`
+                : `https://t.me{encodeURIComponent(cleanUser)}`;
+
+            const badge = rev.social === 'vk'
+                ? '<span style="background:#0077ff; padding:2px 6px; border-radius:4px; font-size:0.75rem;">VK</span>'
+                : '<span style="background:#24A1DE; padding:2px 6px; border-radius:4px; font-size:0.75rem;">TG</span>';
+
+            const card = document.createElement('div');
+            card.style.cssText = `
+                background: rgba(255, 255, 255, 0.08);
+                border-left: 4px solid ${rev.social === 'vk' ? '#0077ff' : '#24A1DE'};
+                padding: 12px;
+                border-radius: 8px;
             `;
-        }).join('');
+
+            card.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
+                    ${badge}
+                    <a href="${profileUrl}" target="_blank" rel="noopener noreferrer" style="
+                        color: #ffd166;
+                        font-weight: bold;
+                        text-decoration: none;
+                        border-bottom: 1px dashed #ffd166;
+                    " title="Открыть профиль в ${rev.social === 'vk' ? 'ВКонтакте' : 'Telegram'}">
+                        ${escapeHtml(rev.name)} ↗
+                    </a>
+                </div>
+                <p style="font-size: 0.92rem; color: #fff;">${escapeHtml(rev.text)}</p>
+            `;
+
+            reviewsList.appendChild(card);
+        });
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
     }
 
     reviewForm.addEventListener('submit', (e) => {
         e.preventDefault();
+
         const name = document.getElementById('revName').value.trim();
         const social = document.getElementById('revSocial').value;
         const username = document.getElementById('revUsername').value.trim();
         const text = document.getElementById('revText').value.trim();
 
-        reviews.unshift({ name, social, username, text });
-        localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
-        renderReviews();
+        if (!name || !username || !text) return;
+
+        reviews.push({ name, social, username, text });
+        localStorage.setItem(STORAGE_REVIEWS, JSON.stringify(reviews));
+
         reviewForm.reset();
+        renderReviews();
     });
 
     renderReviews();
