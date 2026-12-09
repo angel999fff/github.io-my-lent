@@ -1,4 +1,4 @@
-﻿* {
+* {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -8,21 +8,21 @@
 /* Переливающийся зелено-розово-сине-оранжевый фон */
 body {
     min-height: 100vh;
-    background: linear-gradient(-45deg, #00ff87, #ff007f, #00c3ff, #ff7b00);
+    color: #fff;
+    background: linear-gradient(125deg, #00ff87, #ff007f, #0066ff, #ff7b00);
     background-size: 400% 400%;
-    animation: gradientShift 12s ease infinite;
-    color: #ffffff;
+    animation: gradientFlow 12s ease infinite;
     overflow-x: hidden;
     position: relative;
 }
 
-@keyframes gradientShift {
+@keyframes gradientFlow {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
 
-/* Канвас на заднем плане */
+/* Canvas на заднем плане */
 #bgCanvas {
     position: fixed;
     top: 0;
@@ -35,23 +35,24 @@ body {
 
 .container {
     position: relative;
-    z-index: 2;
-    max-width: 850px;
+    z-index: 1;
+    max-width: 1000px;
     margin: 0 auto;
-    padding: 20px 15px 60px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
-/* Неоновые полупрозрачные блоки в стиле 2000-х */
+/* Стилизация блоков в духе 2000-х с переливающейся рамкой */
 .neon-box {
-    background: rgba(18, 12, 36, 0.78);
+    background: rgba(15, 10, 35, 0.82);
     backdrop-filter: blur(8px);
-    border: 2px solid rgba(255, 255, 255, 0.45);
+    border: 3px solid transparent;
     border-radius: 16px;
     padding: 20px;
-    box-shadow: 0 0 20px rgba(255, 0, 127, 0.5), inset 0 0 15px rgba(0, 255, 135, 0.25);
+    box-shadow: 0 0 20px rgba(255, 0, 127, 0.5), inset 0 0 15px rgba(0, 255, 135, 0.3);
+    position: relative;
 }
 
 header {
@@ -60,124 +61,122 @@ header {
 
 header h1 {
     font-size: 1.8rem;
-    text-shadow: 0 0 10px #ff007f, 0 0 20px #00c3ff;
-    margin-bottom: 8px;
+    text-shadow: 0 0 10px #ff007f, 0 0 20px #00ff87;
+    margin-bottom: 5px;
 }
 
 .subtitle {
-    color: #ffd700;
+    color: #ffd166;
     font-size: 0.95rem;
 }
 
-/* БЕГУЩАЯ ЛЕНТА */
+/* БЕГУЩАЯ СТРОКА (ИСПРАВЛЕННАЯ ЧЕРЕЗ KEYFRAMES И TRANSFORM) */
 .ticker-wrapper {
+    display: flex;
+    align-items: center;
     padding: 12px 15px;
+    overflow: hidden;
     border-color: #00ff87;
 }
 
 .ticker-label {
-    font-size: 0.8rem;
+    background: #ff0055;
+    color: #fff;
     font-weight: bold;
-    color: #00ff87;
-    margin-bottom: 8px;
-    letter-spacing: 1px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    margin-right: 15px;
+    white-space: nowrap;
+    z-index: 2;
+    box-shadow: 0 0 10px #ff0055;
 }
 
 .ticker-viewport {
-    width: 100%;
+    flex: 1;
     overflow: hidden;
-    background: rgba(0, 0, 0, 0.65);
-    border-radius: 10px;
-    padding: 12px 0;
-    border: 1px solid #ff7b00;
     position: relative;
+    height: 32px;
+    display: flex;
+    align-items: center;
 }
 
-.ticker-track {
+.ticker-content {
     display: inline-block;
     white-space: nowrap;
-    will-change: transform;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     font-weight: bold;
+    color: #00ffcc;
+    text-shadow: 0 0 8px rgba(0, 255, 204, 0.8);
+    will-change: transform;
 }
 
-.ticker-phone {
-    color: #00ff87;
-    background: rgba(0, 255, 135, 0.15);
-    padding: 3px 8px;
-    border-radius: 6px;
-    margin-right: 8px;
-    border: 1px solid #00ff87;
+/* Анимация проплывания справа налево */
+.ticker-animate {
+    animation-name: marqueeScroll;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
 }
 
-.ticker-name {
-    color: #ff66b2;
-    margin-right: 6px;
+@keyframes marqueeScroll {
+    0% {
+        transform: translateX(100%);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
 }
 
-.ticker-msg {
-    color: #ffffff;
+/* Сетка для формы и рекламы */
+.main-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
 }
 
-.ticker-pass-badge {
-    font-size: 0.75rem;
-    color: #ffae00;
-    margin-left: 12px;
-    opacity: 0.85;
-}
-
-/* ФОРМА */
-h2, h3 {
-    margin-bottom: 14px;
-    text-shadow: 0 0 8px rgba(0, 195, 255, 0.8);
+@media (max-width: 768px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 form {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    margin-top: 12px;
 }
 
-input[type="text"],
 input[type="tel"],
+input[type="text"],
+input[type="url"],
+select,
 textarea {
     width: 100%;
     padding: 12px;
     border-radius: 10px;
-    border: 2px solid #00c3ff;
-    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid #0066ff;
+    background: rgba(255, 255, 255, 0.1);
     color: #fff;
     font-size: 1rem;
     outline: none;
-    transition: 0.3s;
 }
 
-input::placeholder,
-textarea::placeholder {
-    color: rgba(255, 255, 255, 0.7);
-}
-
-input:focus,
-textarea:focus {
-    border-color: #ff007f;
-    box-shadow: 0 0 12px #ff007f;
+input:focus, textarea:focus {
+    border-color: #00ff87;
+    box-shadow: 0 0 10px #00ff87;
 }
 
 textarea {
-    resize: vertical;
-    min-height: 75px;
+    resize: none;
+    height: 80px;
 }
 
-/* Юридические чекбоксы */
-.legal-box {
-    background: rgba(0, 0, 0, 0.4);
-    padding: 12px;
-    border-radius: 10px;
+.legal-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
     font-size: 0.82rem;
-    line-height: 1.4;
+    color: #e0e0e0;
 }
 
 .checkbox-label {
@@ -187,30 +186,23 @@ textarea {
     cursor: pointer;
 }
 
-.checkbox-label input {
-    margin-top: 3px;
-    accent-color: #00ff87;
-    transform: scale(1.2);
-}
-
-.legal-box a {
-    color: #00c3ff;
+.checkbox-label a {
+    color: #ff7b00;
     text-decoration: underline;
 }
 
-/* Кнопка отправки */
 .btn-glow {
-    padding: 14px;
-    border: none;
-    border-radius: 12px;
-    font-size: 1.05rem;
-    font-weight: bold;
-    color: #fff;
-    cursor: pointer;
-    background: linear-gradient(90deg, #ff007f, #ff7b00, #00c3ff, #00ff87);
+    background: linear-gradient(90deg, #ff007f, #ff7b00, #00ff87, #0066ff);
     background-size: 300% 300%;
-    animation: gradientShift 5s ease infinite;
-    box-shadow: 0 0 15px rgba(255, 123, 0, 0.7);
+    animation: gradientFlow 5s ease infinite;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
     transition: transform 0.2s;
 }
 
@@ -218,90 +210,54 @@ textarea {
     transform: scale(1.02);
 }
 
-/* Список своих номеров (удаление в 1 клик) */
-.posts-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.post-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    background: rgba(255, 255, 255, 0.1);
-    padding: 12px 15px;
+.my-post-box {
+    margin-top: 15px;
+    padding: 12px;
+    background: rgba(255, 0, 85, 0.2);
+    border: 1px dashed #ff007f;
     border-radius: 10px;
-    border-left: 4px solid #00ff87;
 }
 
-.post-info strong {
-    color: #00ff87;
-    display: block;
-    margin-bottom: 4px;
+.preview-text {
+    margin: 8px 0;
+    font-weight: bold;
+    color: #ffd166;
 }
 
-.post-info span {
-    font-size: 0.9rem;
-    color: #eee;
-}
-
-.btn-delete-one-click {
-    background: #ff1e56;
+.btn-danger {
+    background: #ff1e42;
     color: #fff;
     border: none;
-    padding: 10px 14px;
+    padding: 10px 15px;
     border-radius: 8px;
     font-weight: bold;
     cursor: pointer;
-    white-space: nowrap;
-    box-shadow: 0 0 10px rgba(255, 30, 86, 0.6);
-    transition: 0.2s;
-}
-
-.btn-delete-one-click:hover {
-    background: #ff0040;
-    transform: scale(1.05);
-}
-
-.empty-msg {
-    color: rgba(255, 255, 255, 0.6);
-    font-style: italic;
-}
-
-/* Модальные окна */
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 999;
-    left: 0;
-    top: 0;
     width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.8);
+}
+
+.btn-danger:hover {
+    background: #d90429;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Модальное окно */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 15px;
+    z-index: 100;
+    padding: 20px;
 }
 
 .modal-content {
-    max-width: 550px;
-    width: 100%;
-    position: relative;
-    line-height: 1.5;
-}
-
-.modal-content p {
-    margin-bottom: 10px;
-    font-size: 0.9rem;
-}
-
-.close-modal {
-    position: absolute;
-    right: 18px;
-    top: 12px;
-    font-size: 28px;
-    cursor: pointer;
-    color: #ff007f;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
