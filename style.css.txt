@@ -1,0 +1,307 @@
+﻿* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Verdana', 'Tahoma', sans-serif;
+}
+
+/* Переливающийся зелено-розово-сине-оранжевый фон */
+body {
+    min-height: 100vh;
+    background: linear-gradient(-45deg, #00ff87, #ff007f, #00c3ff, #ff7b00);
+    background-size: 400% 400%;
+    animation: gradientShift 12s ease infinite;
+    color: #ffffff;
+    overflow-x: hidden;
+    position: relative;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Канвас на заднем плане */
+#bgCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.container {
+    position: relative;
+    z-index: 2;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 20px 15px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Неоновые полупрозрачные блоки в стиле 2000-х */
+.neon-box {
+    background: rgba(18, 12, 36, 0.78);
+    backdrop-filter: blur(8px);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 0 20px rgba(255, 0, 127, 0.5), inset 0 0 15px rgba(0, 255, 135, 0.25);
+}
+
+header {
+    text-align: center;
+}
+
+header h1 {
+    font-size: 1.8rem;
+    text-shadow: 0 0 10px #ff007f, 0 0 20px #00c3ff;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #ffd700;
+    font-size: 0.95rem;
+}
+
+/* БЕГУЩАЯ ЛЕНТА */
+.ticker-wrapper {
+    padding: 12px 15px;
+    border-color: #00ff87;
+}
+
+.ticker-label {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #00ff87;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+.ticker-viewport {
+    width: 100%;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.65);
+    border-radius: 10px;
+    padding: 12px 0;
+    border: 1px solid #ff7b00;
+    position: relative;
+}
+
+.ticker-track {
+    display: inline-block;
+    white-space: nowrap;
+    will-change: transform;
+    font-size: 1.15rem;
+    font-weight: bold;
+}
+
+.ticker-phone {
+    color: #00ff87;
+    background: rgba(0, 255, 135, 0.15);
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-right: 8px;
+    border: 1px solid #00ff87;
+}
+
+.ticker-name {
+    color: #ff66b2;
+    margin-right: 6px;
+}
+
+.ticker-msg {
+    color: #ffffff;
+}
+
+.ticker-pass-badge {
+    font-size: 0.75rem;
+    color: #ffae00;
+    margin-left: 12px;
+    opacity: 0.85;
+}
+
+/* ФОРМА */
+h2, h3 {
+    margin-bottom: 14px;
+    text-shadow: 0 0 8px rgba(0, 195, 255, 0.8);
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+input[type="text"],
+input[type="tel"],
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #00c3ff;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+    transition: 0.3s;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+input:focus,
+textarea:focus {
+    border-color: #ff007f;
+    box-shadow: 0 0 12px #ff007f;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+/* Юридические чекбоксы */
+.legal-box {
+    background: rgba(0, 0, 0, 0.4);
+    padding: 12px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    margin-top: 3px;
+    accent-color: #00ff87;
+    transform: scale(1.2);
+}
+
+.legal-box a {
+    color: #00c3ff;
+    text-decoration: underline;
+}
+
+/* Кнопка отправки */
+.btn-glow {
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ff007f, #ff7b00, #00c3ff, #00ff87);
+    background-size: 300% 300%;
+    animation: gradientShift 5s ease infinite;
+    box-shadow: 0 0 15px rgba(255, 123, 0, 0.7);
+    transition: transform 0.2s;
+}
+
+.btn-glow:hover {
+    transform: scale(1.02);
+}
+
+/* Список своих номеров (удаление в 1 клик) */
+.posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.post-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 12px 15px;
+    border-radius: 10px;
+    border-left: 4px solid #00ff87;
+}
+
+.post-info strong {
+    color: #00ff87;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.post-info span {
+    font-size: 0.9rem;
+    color: #eee;
+}
+
+.btn-delete-one-click {
+    background: #ff1e56;
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 0 10px rgba(255, 30, 86, 0.6);
+    transition: 0.2s;
+}
+
+.btn-delete-one-click:hover {
+    background: #ff0040;
+    transform: scale(1.05);
+}
+
+.empty-msg {
+    color: rgba(255, 255, 255, 0.6);
+    font-style: italic;
+}
+
+/* Модальные окна */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modal-content {
+    max-width: 550px;
+    width: 100%;
+    position: relative;
+    line-height: 1.5;
+}
+
+.modal-content p {
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.close-modal {
+    position: absolute;
+    right: 18px;
+    top: 12px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #ff007f;
+}

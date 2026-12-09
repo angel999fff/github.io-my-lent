@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS-Знакомства 2000-х — Новогодний Чат</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Фон со снежинками и ёлкой -->
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="container">
+        <header class="neon-box">
+            <h1>🎄 SMS-ЧАТ ЗНАКОМСТВ 2000 🎄</h1>
+            <p class="subtitle">Оставь свой номер и текст — попади в бегущий эфир!</p>
+        </header>
+
+        <!-- Бесконечная бегущая лента (3 прокрутки на каждый элемент очереди) -->
+        <section class="ticker-wrapper neon-box">
+            <div class="ticker-label">🔴 В ЭФИРЕ СЕЙЧАС:</div>
+            <div class="ticker-viewport">
+                <div id="tickerTrack" class="ticker-track"></div>
+            </div>
+        </section>
+
+        <!-- Контейнер для рекламного баннера (подключается из ads.js) -->
+        <div id="ad-slot-container"></div>
+
+        <!-- Форма добавления номера -->
+        <section class="form-section neon-box">
+            <h2>Отправить сообщение в эфир</h2>
+            <form id="datingForm">
+                <input type="text" id="userName" placeholder="Твой ник (например: Киса_2007)" required maxlength="20">
+                <input type="tel" id="userPhone" placeholder="Номер телефона (+7...)" required maxlength="20">
+                <textarea id="userText" placeholder="Текст знакомства (кого ищешь, город...)" required maxlength="120"></textarea>
+
+                <!-- Юридический блок (152-ФЗ и Оферта) -->
+                <div class="legal-box">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="agreeOffer" required>
+                        <span>Я принимаю условия <a href="#offerModal" class="modal-link" data-modal="offerModal">Публичной оферты</a>.</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="agree152" required>
+                        <span>Даю <a href="#fz152Modal" class="modal-link" data-modal="fz152Modal">Согласие на публикацию и обработку персональных данных</a> (номера телефона) в открытом доступе согласно ст. 9 и ст. 10.1 ФЗ-152 «О персональных данных».</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-glow">🚀 ОТПРАВИТЬ В ЛЕНТУ</button>
+            </form>
+        </section>
+
+        <!-- Панель управления своими номерами (удаление в 1 клик) -->
+        <section class="my-posts neon-box">
+            <h3>Твои активные объявления (удаление в 1 клик)</h3>
+            <div id="myPostsList" class="posts-list">
+                <p class="empty-msg">Ты пока ничего не отправил(а).</p>
+            </div>
+        </section>
+
+        <!-- Контейнер для блока отзывов (подключается из reviews.js) -->
+        <div id="reviews-slot-container"></div>
+    </div>
+
+    <!-- Модальные окна для Оферты и 152-ФЗ -->
+    <div id="offerModal" class="modal">
+        <div class="modal-content neon-box">
+            <span class="close-modal">&times;</span>
+            <h3>Публичная оферта</h3>
+            <p>1. Сервис предоставляет техническую возможность размещения текстовых объявлений в демонстрационной ленте.</p>
+            <p>2. Запрещено размещать чужие номера телефонов, спам, оскорбления и информацию, нарушающую законодательство РФ.</p>
+            <p>3. Пользователь самостоятельно несет ответственность за достоверность указанных контактов и может удалить их в любой момент нажатием одной кнопки.</p>
+        </div>
+    </div>
+
+    <div id="fz152Modal" class="modal">
+        <div class="modal-content neon-box">
+            <span class="close-modal">&times;</span>
+            <h3>Согласие на обработку и распространение ПДн (ФЗ-152)</h3>
+            <p>В соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных» (в т.ч. ст. 10.1), я свободно, своей волей и в своем интересе даю согласие оператору сайта на обработку и распространение (публикацию в открытой ленте сайта для неограниченного круга лиц) моих персональных данных: имени (псевдонима) и номера контактного телефона.</p>
+            <p>Согласие действует до момента самостоятельного удаления объявления пользователем через кнопку «Удалить в 1 клик» на сайте.</p>
+        </div>
+    </div>
+
+    <!-- Основные скрипты -->
+    <script src="script.js"></script>
+    <!-- Дополнительные подключаемые модули (загружаются в репозиторий отдельно) -->
+    <script src="ads.js"></script>
+    <script src="reviews.js"></script>
+</body>
+</html>
