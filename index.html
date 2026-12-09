@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SMS-Знакомства 2000-х — Новогодний Чат</title>
+    <title>SMS-Чат Знакомств 2000-х — Новогодний Эфир</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,80 +12,68 @@
 
     <div class="container">
         <header class="neon-box">
-            <h1>🎄 SMS-ЧАТ ЗНАКОМСТВ 2000 🎄</h1>
-            <p class="subtitle">Оставь свой номер и текст — попади в бегущий эфир!</p>
+            <h1>🎄 SMS-ЧАТ ЗНАКОМСТВ 2005 🎄</h1>
+            <p class="subtitle">Отправь свой номер и текст в прямой эфир!</p>
         </header>
 
-        <!-- Бесконечная бегущая лента (3 прокрутки на каждый элемент очереди) -->
+        <!-- Бегущая лента объявлений -->
         <section class="ticker-wrapper neon-box">
-            <div class="ticker-label">🔴 В ЭФИРЕ СЕЙЧАС:</div>
+            <div class="ticker-label">🔴 В ЭФИРЕ:</div>
             <div class="ticker-viewport">
-                <div id="tickerTrack" class="ticker-track"></div>
+                <div id="tickerContent" class="ticker-content"></div>
             </div>
         </section>
-
-        <!-- Контейнер для рекламного баннера (подключается из ads.js) -->
-        <div id="ad-slot-container"></div>
 
         <!-- Форма добавления номера -->
-        <section class="form-section neon-box">
-            <h2>Отправить сообщение в эфир</h2>
-            <form id="datingForm">
-                <input type="text" id="userName" placeholder="Твой ник (например: Киса_2007)" required maxlength="20">
-                <input type="tel" id="userPhone" placeholder="Номер телефона (+7...)" required maxlength="20">
-                <textarea id="userText" placeholder="Текст знакомства (кого ищешь, город...)" required maxlength="120"></textarea>
+        <main class="main-grid">
+            <section class="form-box neon-box">
+                <h2>💌 Попасть в эфир</h2>
+                <form id="datingForm">
+                    <input type="tel" id="userPhone" placeholder="Ваш телефон (например: +7 900 123-45-67)" required>
+                    <textarea id="userText" maxlength="100" placeholder="Текст знакомства (до 100 символов)..." required></textarea>
 
-                <!-- Юридический блок (152-ФЗ и Оферта) -->
-                <div class="legal-box">
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="agreeOffer" required>
-                        <span>Я принимаю условия <a href="#offerModal" class="modal-link" data-modal="offerModal">Публичной оферты</a>.</span>
-                    </label>
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="agree152" required>
-                        <span>Даю <a href="#fz152Modal" class="modal-link" data-modal="fz152Modal">Согласие на публикацию и обработку персональных данных</a> (номера телефона) в открытом доступе согласно ст. 9 и ст. 10.1 ФЗ-152 «О персональных данных».</span>
-                    </label>
+                    <div class="legal-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="agreeOffer" required>
+                            <span>Я принимаю условия <a href="#offer" onclick="openModal('offerModal')">Публичной оферты</a></span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="agree152" required>
+                            <span>Даю согласие на публикацию номера телефона и обработку ПДн в соответствии со <strong>ст. 9 и 10.1 ФЗ-152 «О персональных данных»</strong> (данные становятся общедоступными)</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-glow">🚀 ОТПРАВИТЬ В ЛЕНТУ</button>
+                </form>
+
+                <!-- Панель управления своим номером (удаление в 1 клик) -->
+                <div id="myPostControl" class="my-post-box hidden">
+                    <p>Ваш номер сейчас в очереди эфира:</p>
+                    <div id="myPostPreview" class="preview-text"></div>
+                    <button id="deleteMyPostBtn" class="btn-danger">❌ УБРАТЬ МОЙ НОМЕР В 1 КЛИК</button>
                 </div>
+            </section>
 
-                <button type="submit" class="btn-glow">🚀 ОТПРАВИТЬ В ЛЕНТУ</button>
-            </form>
-        </section>
+            <!-- Контейнер, куда автоматически подгрузится реклама из ads.js -->
+            <aside id="ad-slot-container" class="neon-box ad-placeholder"></aside>
+        </main>
 
-        <!-- Панель управления своими номерами (удаление в 1 клик) -->
-        <section class="my-posts neon-box">
-            <h3>Твои активные объявления (удаление в 1 клик)</h3>
-            <div id="myPostsList" class="posts-list">
-                <p class="empty-msg">Ты пока ничего не отправил(а).</p>
-            </div>
-        </section>
-
-        <!-- Контейнер для блока отзывов (подключается из reviews.js) -->
-        <div id="reviews-slot-container"></div>
+        <!-- Контейнер, куда автоматически подгрузится блок отзывов из reviews.js -->
+        <section id="reviews-container" class="neon-box"></section>
     </div>
 
-    <!-- Модальные окна для Оферты и 152-ФЗ -->
-    <div id="offerModal" class="modal">
+    <!-- Модальное окно Оферты и 152-ФЗ -->
+    <div id="offerModal" class="modal hidden">
         <div class="modal-content neon-box">
-            <span class="close-modal">&times;</span>
-            <h3>Публичная оферта</h3>
-            <p>1. Сервис предоставляет техническую возможность размещения текстовых объявлений в демонстрационной ленте.</p>
-            <p>2. Запрещено размещать чужие номера телефонов, спам, оскорбления и информацию, нарушающую законодательство РФ.</p>
-            <p>3. Пользователь самостоятельно несет ответственность за достоверность указанных контактов и может удалить их в любой момент нажатием одной кнопки.</p>
+            <h3>Договор оферты и политика 152-ФЗ</h3>
+            <p>1. Сервис предоставляет площадку для размещения пользовательских объявлений в формате бегущей строки.</p>
+            <p>2. Нажимая галочку согласия по 152-ФЗ, Пользователь осознанно делает свой номер телефона общедоступным для неограниченного круга лиц и в любой момент может отозвать согласие, нажав кнопку «Убрать мой номер в 1 клик».</p>
+            <button onclick="closeModal('offerModal')" class="btn-glow">Понятно, закрыть</button>
         </div>
     </div>
 
-    <div id="fz152Modal" class="modal">
-        <div class="modal-content neon-box">
-            <span class="close-modal">&times;</span>
-            <h3>Согласие на обработку и распространение ПДн (ФЗ-152)</h3>
-            <p>В соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных» (в т.ч. ст. 10.1), я свободно, своей волей и в своем интересе даю согласие оператору сайта на обработку и распространение (публикацию в открытой ленте сайта для неограниченного круга лиц) моих персональных данных: имени (псевдонима) и номера контактного телефона.</p>
-            <p>Согласие действует до момента самостоятельного удаления объявления пользователем через кнопку «Удалить в 1 клик» на сайте.</p>
-        </div>
-    </div>
-
-    <!-- Основные скрипты -->
+    <!-- Подключение основного скрипта и дополнительных модулей -->
     <script src="script.js"></script>
-    <!-- Дополнительные подключаемые модули (загружаются в репозиторий отдельно) -->
     <script src="ads.js"></script>
     <script src="reviews.js"></script>
 </body>
